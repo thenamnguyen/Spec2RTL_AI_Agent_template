@@ -1,0 +1,231 @@
+`timescale 1ns/1ps
+
+//==============================================================================
+// Agent 3.2 Generic Reference Template — tb.sv
+//------------------------------------------------------------------------------
+// Purpose:
+//   Generic direct testbench wrapper template for Agent 3.2 knowledge.
+//   This template is intentionally module-agnostic.
+//
+// Usage:
+//   - Use this as a generic TB skeleton style reference.
+//   - Fill TODO items only from approved source spec, 06_implementation_spec.md,
+//     32_test_plan.md, or approved TB convention.
+//   - Do not copy any project-specific signal/task/macro name unless approved.
+//   - Do not invent DUT ports, clocks, resets, helper tasks, register access tasks,
+//     legal transition sequences, or internal paths.
+//==============================================================================
+
+module tb;
+
+  //============================================================================
+  // Time units / timing constants
+  //============================================================================
+
+  timeunit      1ns;
+  timeprecision 1ps;
+
+  // TODO: Replace/add timing constants from approved clock/reset specification.
+  // Example:
+  // localparam realtime CLK_MAIN_PERIOD_NS = 250.0;
+  // localparam time     RESET_HOLD_TIME    = 10us;
+  // localparam time     TB_TIMEOUT         = 500ms;
+
+  localparam time TB_TIMEOUT = 500ms; // TODO: update from approved TB convention.
+
+  //============================================================================
+  // Test control events
+  //============================================================================
+
+  event start_test;
+  event end_test;
+
+  //============================================================================
+  // DUT interface declarations
+  //============================================================================
+  // TODO: Declare only approved DUT ports / legal TB interface signals.
+  // Keep names exactly aligned with DUT module port names or approved TB naming.
+  // Do not declare mirrored TB signals for DUT internals only for checking.
+
+  // TODO: clocks
+  // logic <clk_name>;
+
+  // TODO: resets
+  // logic <reset_name>;
+
+  // TODO: DUT input/control/config signals
+  // logic <input_name>;
+
+  // TODO: DUT output/status signals
+  // logic <output_name>;
+
+  //============================================================================
+  // Optional project macro aliases
+  //============================================================================
+  // TODO: Add macro aliases only if approved by existing TB convention.
+  // Do not invent macros such as DUT interface aliases or internal hierarchy aliases.
+  // Example:
+  // `define DUT_IF tb
+  // `define DUT_SM tb.u_dut.<approved_internal_path>
+
+  //============================================================================
+  // DUT instantiation
+  //============================================================================
+  // TODO: Replace <dut_module_name> and port map from approved implementation spec.
+  // Do not invent ports. If the module/port list is missing, leave TODO and emit
+  // limitation in generated artifact.
+
+  /*
+  <dut_module_name> dut (
+    // .<port_name>(<tb_signal_name>)
+  );
+  */
+
+  //============================================================================
+  // Clock generation
+  //============================================================================
+  // TODO: Generate only approved clocks. One block per clock if needed.
+  // If no clock is approved, do not invent one.
+
+  /*
+  initial begin
+    <clk_name> = 1'b0;
+    forever #(<CLK_PERIOD_NS> / 2.0) <clk_name> = ~<clk_name>;
+  end
+  */
+
+  //============================================================================
+  // Reset generation and start_test trigger
+  //============================================================================
+  // TODO: Drive only approved reset sequence and approved safe input defaults.
+  // start_test must trigger after reset/init reaches the approved test start point.
+
+  initial begin
+    init_dut_inputs();
+
+    // TODO: apply approved reset sequence.
+    // <reset_name> = <asserted_value>;
+    // #<RESET_HOLD_TIME>;
+    // @(posedge <approved_clock>);
+    // #1;
+    // <reset_name> = <deasserted_value>;
+    // repeat (<N>) @(posedge <approved_clock>);
+    // #1;
+
+    ->start_test;
+  end
+
+  //============================================================================
+  // DUT input initialization
+  //============================================================================
+  // TODO: Initialize only approved DUT input/config signals to approved defaults.
+  // Do not initialize internal DUT signals.
+
+  task automatic init_dut_inputs();
+    begin
+      // TODO: <input_name> = <approved_default>;
+	  
+	  #10ns;
+    end
+  endtask
+
+  //============================================================================
+  // Check utilities
+  //============================================================================
+  // Preferred testcase check style:
+  //   tb_verif1("CHECK <name>", actual, expected);
+  // Keep simple; do not create scoreboard behavior unless approved.
+
+  task automatic tb_verif1(
+    input string check_name,
+    input logic  actual,
+    input logic  expected
+  );
+    begin
+      if (actual !== expected) begin
+        $error("* [FAIL] %t %s actual=%0b expected=%0b",
+               $time, check_name, actual, expected);
+      end
+      else begin
+        $display("* [PASS] %t %s actual=%0b expected=%0b",
+                 $time, check_name, actual, expected);
+      end
+    end
+  endtask
+
+  // TODO: Add vector or multi-bit check helpers only if testcase needs them.
+  task automatic tb_verif_vec32(
+    input string       check_name,
+    input logic [31:0] actual,
+    input logic [31:0] expected
+  );
+    begin
+      if (actual !== expected) begin
+        $error("* [FAIL] %t %s actual=0x%08h expected=0x%08h",
+               $time, check_name, actual, expected);
+      end
+      else begin
+        $display("* [PASS] %t %s actual=0x%08h expected=0x%08h",
+                 $time, check_name, actual, expected);
+      end
+    end
+  endtask
+
+  //============================================================================
+  // Optional approved helper task area
+  //============================================================================
+  // TODO: Generate helper tasks only if explicitly approved/referenced by the
+  // approved test plan or existing TB convention.
+  // Do not invent task_jump_to_xxx, state transition helpers, I2C helpers,
+  // register helpers, force/release helpers, or internal paths.
+  // If a helper task is required but its behavior is not specified, emit a
+  // commented placeholder/limitation instead of guessed behavior.
+
+  /*
+  task automatic <approved_helper_task_name>(/* approved args */);
+    begin
+      // TODO: Implement only from approved legal sequence.
+    end
+  endtask
+  */
+
+  //============================================================================
+  // Testcase include
+  //============================================================================
+  // testcase.sv owns testcase flow and task gating localparams.
+
+  `include "testcase.sv"
+
+  //============================================================================
+  // Timeout watchdog
+  //============================================================================
+
+  initial begin
+    #(TB_TIMEOUT);
+    $error("* [TIMEOUT] %t Testbench timeout reached", $time);
+    ->end_test;
+    #1us;
+    $finish;
+  end
+
+  //============================================================================
+  // Finish control
+  //============================================================================
+
+  initial begin
+    wait(end_test.triggered);
+    #10us;
+    $finish;
+  end
+
+  //============================================================================
+  // SHM wave dump
+  //============================================================================
+  // TODO: Update SHM name/probe depth from approved simulation convention.
+
+  initial begin
+    $shm_open("waves.shm");
+    $shm_probe("AS");
+  end
+
+endmodule

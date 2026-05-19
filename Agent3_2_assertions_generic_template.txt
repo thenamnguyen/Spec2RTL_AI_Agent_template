@@ -1,0 +1,314 @@
+`timescale 1ns/1ps
+
+//==============================================================================
+// Agent 3.2 Generic Reference Template — assertions.sv
+//------------------------------------------------------------------------------
+// Purpose:
+//   Generic assertions.sv style template for Agent 3.2 knowledge.
+//   This template is intentionally module-agnostic.
+//
+// Usage:
+//   - Generate assertions only from approved SVA Plan rows.
+//   - Do not generate SVA directly from Checkpoint-only Detailed Test Plan rows.
+//   - Do not invent clocks, resets, timing, internal aliases, or binding paths.
+//   - Do not use hierarchical references inside property/assert code.
+//   - All signals used by properties must be assertion module inputs or locals.
+//   - Bind statements live in assertions.sv, not in tb.sv.
+//==============================================================================
+
+//==============================================================================
+// Assertion module
+//==============================================================================
+// TODO:
+//   Replace <dut_assert_module_name> with an approved assertion module name.
+//   Example: <dut_name>_assertions
+//
+// TODO:
+//   Add one input for every signal used by generated properties.
+//   Signal list must come from approved SVA Plan, approved implementation spec,
+//   approved module IO, or approved internal bind connection.
+//
+// IMPORTANT:
+//   Do not rely on implicit DUT visibility.
+//   Do not use hierarchical references inside properties.
+//==============================================================================
+
+module <dut_assert_module_name> #(
+  // TODO: Add parameters only if needed and approved.
+  // parameter int SOME_PARAM = 1
+) (
+  //--------------------------------------------------------------------------
+  // Approved clocks
+  //--------------------------------------------------------------------------
+  // TODO: Add approved sampling clocks from SVA Plan.
+  // input logic <clk_name>,
+
+  //--------------------------------------------------------------------------
+  // Approved resets / disables
+  //--------------------------------------------------------------------------
+  // TODO: Add approved reset/disable signals from SVA Plan.
+  // input logic <reset_or_disable_name>,
+
+  //--------------------------------------------------------------------------
+  // Approved DUT IO / approved internal bind signals used by properties
+  //--------------------------------------------------------------------------
+  // TODO: Add every signal used by generated properties.
+  // input logic <signal_name>
+);
+
+  //============================================================================
+  // General SVA generation rules
+  //============================================================================
+  // - One SVA Plan row maps to one property + one assert property.
+  // - Use approved Property Name when practical.
+  // - Do not place a full temporal expression directly inside assert property(...).
+  // - Do not use undeclared free identifiers.
+  // - Do not use hierarchical references inside property/assert code.
+  // - Use Clock and Disable iff exactly as specified in SVA Plan.
+  // - If Disable iff is none, do not invent reset.
+  // - If required signal/timing/binding detail is missing, emit template only.
+
+  //============================================================================
+  // Template 1: combinational check using clock-capture
+  //============================================================================
+  // Use when SVA Plan classifies checked signal as combinational and provides an
+  // approved sampling clock.
+  //
+  // SVA Plan expectation:
+  //   Clock             : posedge <approved_sampling_clock>
+  //   Disable iff       : <approved_disable_condition> or none
+  //   Trigger Condition : <approved_trigger_condition>
+  //   Check Condition   : <comb_check> same sampled cycle
+  //
+  // Codegen style:
+  //   - Use |-> for same sampled cycle.
+  //   - Do not use ##0.
+  //   - Do not use always @(*) or always_comb.
+  //============================================================================
+
+  /*
+  property p_<comb_property_name>;
+    @(posedge <approved_sampling_clock>)
+    disable iff (<approved_disable_condition>)
+      (<approved_trigger_condition>)
+      |-> (<approved_combinational_check_condition>);
+  endproperty
+
+  assert property (p_<comb_property_name>)
+    else $error("* [SVA_FAIL] %t p_<comb_property_name>", $time);
+  */
+
+  //============================================================================
+  // Template 2: combinational invariant sampled by clock
+  //============================================================================
+  // Use when a combinational output must match an approved expression at the
+  // approved sampling clock.
+  //============================================================================
+
+  /*
+  property p_<comb_invariant_name>;
+    @(posedge <approved_sampling_clock>)
+    disable iff (<approved_disable_condition>)
+      (<comb_output_signal> == <approved_comb_expression>);
+  endproperty
+
+  assert property (p_<comb_invariant_name>)
+    else $error("* [SVA_FAIL] %t p_<comb_invariant_name>", $time);
+  */
+
+  //============================================================================
+  // Template 3: registered/state next-cycle effect
+  //============================================================================
+  // Use when SVA Plan classifies checked signal as registered/state and Check
+  // Condition explicitly says next cycle.
+  //
+  // Codegen style:
+  //   - Use |=> for next sampled cycle.
+  //   - Do not use ##0.
+  //============================================================================
+
+  /*
+  property p_<registered_next_cycle_property_name>;
+    @(posedge <approved_clock>)
+    disable iff (<approved_disable_condition>)
+      (<approved_trigger_condition>)
+      |=> (<registered_check_condition>);
+  endproperty
+
+  assert property (p_<registered_next_cycle_property_name>)
+    else $error("* [SVA_FAIL] %t p_<registered_next_cycle_property_name>", $time);
+  */
+
+  //============================================================================
+  // Template 4: registered/state after N cycles
+  //============================================================================
+  // Use only when Check Condition explicitly says after N cycles.
+  // Do not invent N.
+  //============================================================================
+
+  /*
+  property p_<registered_after_n_property_name>;
+    @(posedge <approved_clock>)
+    disable iff (<approved_disable_condition>)
+      (<approved_trigger_condition>)
+      |-> ##<N> (<registered_check_condition>);
+  endproperty
+
+  assert property (p_<registered_after_n_property_name>)
+    else $error("* [SVA_FAIL] %t p_<registered_after_n_property_name>", $time);
+  */
+
+  //============================================================================
+  // Template 5: within M cycles
+  //============================================================================
+  // Use only when Check Condition explicitly says within M cycles.
+  // Do not invent M.
+  //============================================================================
+
+  /*
+  property p_<within_m_property_name>;
+    @(posedge <approved_clock>)
+    disable iff (<approved_disable_condition>)
+      (<approved_trigger_condition>)
+      |-> ##[0:<M>] (<approved_check_condition>);
+  endproperty
+
+  assert property (p_<within_m_property_name>)
+    else $error("* [SVA_FAIL] %t p_<within_m_property_name>", $time);
+  */
+
+  //============================================================================
+  // Template 6: throughout condition
+  //============================================================================
+  // Use only when SVA Plan explicitly states throughout.
+  //============================================================================
+
+  /*
+  property p_<throughout_property_name>;
+    @(posedge <approved_clock>)
+    disable iff (<approved_disable_condition>)
+      (<approved_condition>)
+      |-> (<approved_hold_condition> throughout <approved_duration_sequence>);
+  endproperty
+
+  assert property (p_<throughout_property_name>)
+    else $error("* [SVA_FAIL] %t p_<throughout_property_name>", $time);
+  */
+
+  //============================================================================
+  // Template 7: edge / pulse check
+  //============================================================================
+  // Use only if SVA Plan explicitly defines:
+  //   - exact source signal of transition
+  //   - previous/current relationship or exact edge condition
+  //   - pulse visibility timing
+  //   - pulse duration / return-to-0 timing if required
+  //
+  // Do not check pulse by final level only.
+  //============================================================================
+
+  /*
+  property p_<pulse_property_name>;
+    @(posedge <approved_clock>)
+    disable iff (<approved_disable_condition>)
+      (<approved_edge_or_transition_condition>)
+      |-> (<approved_pulse_visible_condition>);
+  endproperty
+
+  assert property (p_<pulse_property_name>)
+    else $error("* [SVA_FAIL] %t p_<pulse_property_name>", $time);
+  */
+
+  //============================================================================
+  // Template 8: no-disable assertion
+  //============================================================================
+  // Use only when Disable iff in SVA Plan is explicitly none.
+  // Do not invent reset/disable.
+  //============================================================================
+
+  /*
+  property p_<no_disable_property_name>;
+    @(posedge <approved_clock>)
+      (<approved_trigger_condition>)
+      |-> (<approved_check_condition>);
+  endproperty
+
+  assert property (p_<no_disable_property_name>)
+    else $error("* [SVA_FAIL] %t p_<no_disable_property_name>", $time);
+  */
+
+  //============================================================================
+  // Template 9: approved event-based/non-clocked assertion
+  //============================================================================
+  // Use only if Clock=none and SVA Plan explicitly provides approved event-based
+  // evaluation semantics.
+  //
+  // Do not use always @(*) or always_comb.
+  // Do not invent event list.
+  // If event semantics are missing, emit template/limitation only.
+  //============================================================================
+
+  /*
+  property p_<event_based_property_name>;
+    @(<approved_event_expression>)
+      (<approved_non_clocked_check_condition>);
+  endproperty
+
+  assert property (p_<event_based_property_name>)
+    else $error("* [SVA_FAIL] %t p_<event_based_property_name>", $time);
+  */
+
+  //============================================================================
+  // Template 10: Needs Clarification / limitation row
+  //============================================================================
+  // If SVA Plan row has unknown class, unknown timing, missing legal path,
+  // missing binding, or Needs Clarification:
+  //   - Do not generate compile-ready assert property.
+  //   - Emit commented template only.
+  //============================================================================
+
+  /*
+  //--------------------------------------------------------------------------
+  // SVA TEMPLATE ONLY — NOT COMPILE-READY
+  // Property Name : <property_name>
+  // Source        : <source>
+  // Reason        : <Needs Clarification / missing timing / missing binding>
+  //
+  // TODO:
+  //   - Specify approved clock or event semantics.
+  //   - Specify approved disable iff or none.
+  //   - Specify exact trigger condition.
+  //   - Specify exact check timing.
+  //   - Specify bindable signal names.
+  //--------------------------------------------------------------------------
+  */
+
+endmodule
+
+//==============================================================================
+// Bind section
+//==============================================================================
+// Bind statements live in assertions.sv, not tb.sv.
+//
+// TODO:
+//   Replace <dut_module_name> with approved DUT module name.
+//   Replace <dut_assert_module_name> with assertion module above.
+//   Replace <bind_instance_name> with stable instance name.
+//   Connect every assertion module input explicitly.
+//
+// IMPORTANT:
+//   - Do not rely on implicit DUT visibility.
+//   - Do not use undeclared free identifiers.
+//   - Bind to approved module IO or approved internal signals only.
+//   - If an internal signal path is not approved, do not bind it.
+//==============================================================================
+
+/*
+bind <dut_module_name> <dut_assert_module_name> <bind_instance_name> (
+  // .<assertion_input>(<dut_signal_or_approved_internal_signal>)
+);
+*/
+
+//==============================================================================
+// End of generic assertions.sv template
+//==============================================================================

@@ -1,0 +1,185 @@
+//==============================================================================
+// Agent 3.2 Generic Reference Template — testcase.sv
+//------------------------------------------------------------------------------
+// Purpose:
+//   Generic testcase.sv style template for Agent 3.2 knowledge.
+//   This template is intentionally module-agnostic.
+//
+// Usage:
+//   - Fill TODO blocks only from approved 32_test_plan.md Detailed Test Plan rows.
+//   - Preserve approved row order exactly.
+//   - Do not infer stimulus from Description.
+//   - Do not invent missing legal setup paths.
+//   - Map each Test Setup row to one procedural step.
+//   - Map each Checkpoint/Both Expect row to one check.
+//==============================================================================
+
+//==============================================================================
+// Task selection localparams
+//==============================================================================
+
+localparam task_all = 1'b0; // Run all tests
+
+// TODO: Generate one localparam per approved Test Case Name.
+// Example:
+// localparam task_<case_name> = 1'b0;
+
+//==============================================================================
+// Main testcase sequence
+//==============================================================================
+
+initial begin
+  //============================================================================
+  // START
+  //============================================================================
+  wait(start_test.triggered);
+
+  $display("* //===================================================");
+  $display("* [INFO] %t Testbench started", $time);
+  $display("* //===================================================");
+
+  //============================================================================
+  // Testcase blocks
+  //============================================================================
+  // TODO: Generate one gated block per approved Test Case Name.
+  // Pattern:
+  //   if (task_<case_name> || task_all) begin
+  //     ... approved flow rows ...
+  //   end
+
+  //----------------------------------------------------------------------------
+  // Example testcase block template
+  //----------------------------------------------------------------------------
+  /*
+  if (task_<case_name> || task_all) begin
+    $display("* [INFO] %t START <case_name>", $time);
+
+    // TODO: Emit each non-empty Test Setup row as one procedural step.
+    // Examples only; use only if approved by the test plan:
+    // <signal_name> = <value>;
+    // @(posedge <clock_name>);
+    // #1;
+    // wait (<condition>);
+    // <approved_register_write_task>(...);
+    // <approved_helper_task>(...);
+
+    // TODO: Emit each Checkpoint/Both Expect row as one check.
+    // tb_verif1("CHECK <name>", <actual_signal_or_approved_path>, <expected_value>);
+
+    $display("* [INFO] %t END <case_name>", $time);
+  end
+  */
+
+  //============================================================================
+  // END
+  //============================================================================
+  #250us; // TODO: update final wait from approved TB convention if needed.
+
+  $display("* //===================================================");
+  $display("* [INFO] %t Testbench done", $time);
+  $display("* //===================================================");
+
+  ->end_test;
+end
+
+//==============================================================================
+// Code-generation rules embedded as reference comments
+//==============================================================================
+
+//------------------------------------------------------------------------------
+// Row mapping
+//------------------------------------------------------------------------------
+// - Each non-empty Test Setup row maps to exactly one procedural step.
+// - Each non-empty Expect row with Check Method=Checkpoint or Both maps to
+//   exactly one tb_verif1/tb_verif_vec check.
+// - SVA-only Expect rows do not become checkpoint checks unless still needed
+//   as legal stimulus context.
+// - Preserve approved row order exactly.
+// - Do not merge setup rows or Expect rows.
+// - Do not infer executable behavior from Description.
+
+//------------------------------------------------------------------------------
+// Check style
+//------------------------------------------------------------------------------
+// Preferred scalar check:
+//   tb_verif1("CHECK <signal_name>", <actual>, <expected>);
+//
+// Preferred vector check if needed:
+//   tb_verif_vec32("CHECK <signal_name>", <actual>, <expected>);
+//
+// Use direct hierarchical lookup only for approved read-only internal checks.
+// Do not create mirrored TB signals only to observe internal DUT nets.
+
+//------------------------------------------------------------------------------
+// Wait #1 and post-edge checkpoint style
+//------------------------------------------------------------------------------
+// If Test Setup says "wait #1", generate exactly:
+//   #1;
+// Do not replace with #1step.
+// Do not omit it.
+// Do not merge it with adjacent statements.
+//
+// Correct post-edge checkpoint pattern:
+//   @(posedge <clock>);
+//   #1;
+//   tb_verif1("CHECK <name>", <actual>, <expected>);
+
+//------------------------------------------------------------------------------
+// Hold-through-sample / no same-edge release
+//------------------------------------------------------------------------------
+// Bad race-prone pattern:
+//   sig = 1'b1;
+//   @(posedge clk);
+//   sig = 1'b0;
+//
+// Preferred post-edge release pattern:
+//   sig = 1'b1;
+//   @(posedge clk);
+//   #1;
+//   sig = 1'b0;
+//
+// Preferred non-sampling-edge release pattern:
+//   @(negedge clk);
+//   sig = 1'b1;
+//   @(posedge clk);
+//   @(negedge clk);
+//   sig = 1'b0;
+//
+// Generate release/change only after approved #1, approved non-sampling edge,
+// or explicit same-edge approval.
+
+//------------------------------------------------------------------------------
+// Fork/join
+//------------------------------------------------------------------------------
+// Use fork/join only if approved flow requires concurrent stimulus and monitor.
+// Do not invent parallel branches.
+//
+// Template:
+// fork
+//   begin
+//     // TODO: approved stimulus branch
+//   end
+//   begin
+//     // TODO: approved monitor/check branch
+//   end
+// join
+
+//------------------------------------------------------------------------------
+// Helper tasks and register access
+//------------------------------------------------------------------------------
+// Use helper tasks/register access tasks only if explicitly approved by test plan,
+// implementation spec, source spec, or TB convention.
+// Do not invent task_jump_to_xxx, i2c access tasks, register addresses, legal
+// transition sequences, or internal paths.
+// If required detail is missing, emit commented placeholder/limitation.
+
+//------------------------------------------------------------------------------
+// Force/release
+//------------------------------------------------------------------------------
+// Use force/release only if explicitly approved.
+// Do not force/release internal DUT signals unless approved.
+// Prefer DUT ports, registers, and legal external interfaces.
+
+//==============================================================================
+// End of generic testcase reference template
+//==============================================================================
